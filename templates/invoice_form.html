@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Invoice – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-file-invoice-dollar me-2" style="color:#2E7D32;"></i>{{ action }} Invoice
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('invoices') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        <h6>{{ action }} Invoice</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <!-- Client + Header -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-5">
+              <label class="form-label">Client</label>
+              <select name="client_id" class="form-select" id="clientSelect">
+                <option value="">— Manual Entry —</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}"
+                  data-phone="{{ c.phone }}" data-address="{{ c.address }}"
+                  data-email="{{ c.email }}"
+                  {{ 'selected' if invoice and invoice.client_id == c.id }}>
+                  {{ c.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Client Email</label>
+              <input type="email" name="client_email" id="clientEmail" class="form-control"
+                     value="{{ invoice.client_email if invoice else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for s in ['Draft','Sent','Paid','Overdue','Cancelled'] %}
+                <option {{ 'selected' if invoice and invoice.status == s or (not invoice and s == 'Draft') }}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Client Phone</label>
+              <input type="text" name="client_phone" id="clientPhone" class="form-control"
+                     value="{{ invoice.client_phone if invoice else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Client Address</label>
+              <input type="text" name="client_address" id="clientAddress" class="form-control"
+                     value="{{ invoice.client_address if invoice else '' }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Invoice Date</label>
+              <input type="date" name="date" class="form-control"
+                     value="{{ invoice.date if invoice else '' }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Payment Terms (days)</label>
+              <input type="number" name="due_days" class="form-control"
+                     value="{{ invoice.due_days if invoice else default_due }}" min="0">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Notes</label>
+              <input type="text" name="notes" class="form-control"
+                     value="{{ invoice.notes if invoice else '' }}" placeholder="Optional note…">
+            </div>
+          </div>
+
+          <!-- Line Items -->
+          <div class="section-header mb-0 rounded-0">
+            <i class="fa-solid fa-list-ol"></i>
+            <h6>Line Items</h6>
+          </div>
+          <div class="border rounded-bottom mb-3">
+            <div class="table-responsive">
+              <table class="table table-sm mb-0" id="itemsTable">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width:50%">Description</th>
+                    <th style="width:15%">Qty</th>
+                    <th style="width:20%">Rate ($)</th>
+                    <th style="width:15%">Total</th>
+                    <th style="width:36px"></th>
+                  </tr>
+                </thead>
+                <tbody id="itemsBody">
+                {% if invoice and invoice.items %}
+                {% for item in invoice.items %}
+                <tr>
+                  <td><input type="text" name="item_desc[]" class="form-control form-control-sm"
+                             value="{{ item.description }}" required></td>
+                  <td><input type="number" name="item_qty[]" class="form-control form-control-sm item-qty"
+                             value="{{ item.qty }}" step="0.01" min="0" required></td>
+                  <td><input type="number" name="item_rate[]" class="form-control form-control-sm item-rate"
+                             value="{{ item.rate }}" step="0.01" min="0" required></td>
+                  <td class="item-total align-middle fw-500">
+                    ${{ "%.2f"|format(item.total) }}</td>
+                  <td><button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 remove-row">
+                    <i class="fa-solid fa-times"></i></button></td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                  <td><input type="text" name="item_desc[]" class="form-control form-control-sm"
+                             placeholder="Service / product description" required></td>
+                  <td><input type="number" name="item_qty[]" class="form-control form-control-sm item-qty"
+                             value="1" step="0.01" min="0" required></td>
+                  <td><input type="number" name="item_rate[]" class="form-control form-control-sm item-rate"
+                             value="0" step="0.01" min="0" required></td>
+                  <td class="item-total align-middle fw-500">$0.00</td>
+                  <td><button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 remove-row">
+                    <i class="fa-solid fa-times"></i></button></td>
+                </tr>
+                {% endif %}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="text-end fw-bold">Total</td>
+                    <td class="fw-bold" id="grandTotal">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="p-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" id="addRow">
+                <i class="fa-solid fa-plus me-1"></i>Add Row
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-save me-1"></i>Save Invoice
+            </button>
+            <a href="{{ url_for('invoices') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-fill client info
+document.getElementById('clientSelect').addEventListener('change', function() {
+  const opt = this.options[this.selectedIndex];
+  document.getElementById('clientPhone').value   = opt.dataset.phone   || '';
+  document.getElementById('clientAddress').value = opt.dataset.address || '';
+  document.getElementById('clientEmail').value   = opt.dataset.email   || '';
+});
+
+// Row calculations
+function calcRow(row) {
+  const qty  = parseFloat(row.querySelector('.item-qty').value)  || 0;
+  const rate = parseFloat(row.querySelector('.item-rate').value) || 0;
+  const tot  = qty * rate;
+  row.querySelector('.item-total').textContent = '$' + tot.toFixed(2);
+}
+function calcTotal() {
+  let sum = 0;
+  document.querySelectorAll('#itemsBody tr').forEach(row => {
+    const t = row.querySelector('.item-total');
+    if (t) sum += parseFloat(t.textContent.replace('$','')) || 0;
+  });
+  document.getElementById('grandTotal').textContent = '$' + sum.toFixed(2);
+}
+document.getElementById('itemsBody').addEventListener('input', e => {
+  if (e.target.classList.contains('item-qty') || e.target.classList.contains('item-rate')) {
+    calcRow(e.target.closest('tr'));
+    calcTotal();
+  }
+});
+document.getElementById('itemsBody').addEventListener('click', e => {
+  if (e.target.closest('.remove-row')) {
+    const rows = document.querySelectorAll('#itemsBody tr');
+    if (rows.length > 1) { e.target.closest('tr').remove(); calcTotal(); }
+  }
+});
+document.getElementById('addRow').addEventListener('click', () => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" name="item_desc[]" class="form-control form-control-sm"
+               placeholder="Description" required></td>
+    <td><input type="number" name="item_qty[]" class="form-control form-control-sm item-qty"
+               value="1" step="0.01" min="0" required></td>
+    <td><input type="number" name="item_rate[]" class="form-control form-control-sm item-rate"
+               value="0" step="0.01" min="0" required></td>
+    <td class="item-total align-middle fw-500">$0.00</td>
+    <td><button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 remove-row">
+      <i class="fa-solid fa-times"></i></button></td>`;
+  document.getElementById('itemsBody').appendChild(tr);
+});
+// Init total
+document.querySelectorAll('#itemsBody tr').forEach(calcRow);
+calcTotal();
+</script>
+{% endblock %}

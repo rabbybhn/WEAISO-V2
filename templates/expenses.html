@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Expenses – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-credit-card me-2" style="color:#c62828;"></i>Expenses{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('expense_new') }}" class="btn btn-sm"
+     style="background:#c62828;color:#fff;border:none;">
+    <i class="fa-solid fa-plus me-1"></i>Add Expense
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="stat-card bg-crm-red">
+    <div class="stat-label">Total Expenses</div>
+    <div class="stat-value">{{ fmt_money(total) }}</div>
+  </div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-2 px-3">
+    <form class="row g-2 align-items-end" method="GET">
+      <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm"
+               placeholder="Search description…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <select name="cat" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+          <option {{ 'selected' if cat_filter == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm" style="background:#c62828;color:#fff;border:none;">
+          <i class="fa-solid fa-filter me-1"></i>Filter
+        </button>
+        <a href="{{ url_for('expenses') }}" class="btn btn-outline-secondary btn-sm ms-1">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header" style="background:linear-gradient(135deg,#c62828,#ef5350);color:#fff;">
+    <i class="fa-solid fa-credit-card me-2"></i>Expense Records ({{ expenses|length }})
+  </div>
+  <div class="card-body p-0">
+    {% if expenses %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Date</th><th>Category</th><th>Description</th>
+          <th>Client</th><th>Amount</th><th>Attachment</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td class="text-muted">{{ e.date }}</td>
+          <td><span class="badge bg-danger bg-opacity-10 text-danger">{{ e.category }}</span></td>
+          <td>{{ e.description or '—' }}</td>
+          <td class="text-muted">{{ e.client or 'Internal' }}</td>
+          <td class="fw-bold text-danger">{{ fmt_money(e.amount) }}</td>
+          <td>
+            {% if e.attachment %}
+            <a href="/static/uploads/{{ e.attachment }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0 px-2">
+              <i class="fa-solid fa-paperclip"></i>
+            </a>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('expense_edit', eid=e.id) }}"
+               class="btn btn-outline-primary btn-sm py-0 px-2">
+              <i class="fa-solid fa-pen"></i>
+            </a>
+            <form method="POST" action="{{ url_for('expense_delete', eid=e.id) }}"
+                  class="d-inline" onsubmit="return confirm('Delete this expense?')">
+              <button class="btn btn-outline-danger btn-sm py-0 px-2">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      <i class="fa-solid fa-credit-card fa-2x mb-2 d-block"></i>
+      No expenses found. <a href="{{ url_for('expense_new') }}">Add one</a>.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

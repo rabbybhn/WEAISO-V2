@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Settings – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-gear me-2" style="color:#2E7D32;"></i>Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- General Settings -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-sliders"></i>
+        <h6>General Settings</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="general">
+          <div class="mb-3">
+            <label class="form-label">Company Name</label>
+            <input type="text" name="company_name" class="form-control"
+                   value="{{ settings.company_name or 'Webry CRM' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Default Invoice Due Days</label>
+            <input type="number" name="due_days" class="form-control"
+                   value="{{ settings.due_days or 30 }}" min="1" max="365">
+            <div class="form-text">Number of days after invoice date when payment is due.</div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-save me-1"></i>Save General Settings
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-lock"></i>
+        <h6>Change Password</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="password">
+          <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <input type="password" name="current_password" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <input type="password" name="new_password" class="form-control"
+                   minlength="6" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Confirm New Password</label>
+            <input type="password" name="confirm_password" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-key me-1"></i>Update Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMTP -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-envelope"></i>
+        <h6>Email / SMTP Configuration</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="smtp">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">SMTP Host</label>
+              <input type="text" name="smtp_host" class="form-control"
+                     value="{{ settings.smtp_host or '' }}"
+                     placeholder="smtp.gmail.com">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Port</label>
+              <input type="number" name="smtp_port" class="form-control"
+                     value="{{ settings.smtp_port or 587 }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">SMTP Username</label>
+              <input type="text" name="smtp_user" class="form-control"
+                     value="{{ settings.smtp_user or '' }}"
+                     placeholder="your@email.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">SMTP Password</label>
+              <input type="password" name="smtp_password" class="form-control"
+                     placeholder="Leave blank to keep current">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">From Address</label>
+              <input type="email" name="smtp_from" class="form-control"
+                     value="{{ settings.smtp_from or '' }}"
+                     placeholder="noreply@yourcompany.com">
+            </div>
+          </div>
+          <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-save me-1"></i>Save SMTP Settings
+            </button>
+            <form method="POST" action="{{ url_for('test_email') }}" class="d-inline">
+              <button type="submit" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-paper-plane me-1"></i>Send Test Email
+              </button>
+            </form>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-info-circle"></i>
+        <h6>About Webry CRM</h6>
+      </div>
+      <div class="card-body">
+        <div class="text-center py-2">
+          <div style="width:56px;height:56px;background:linear-gradient(135deg,#1B5E20,#4CAF50);
+                      border-radius:14px;display:flex;align-items:center;
+                      justify-content:center;margin:0 auto 1rem;">
+            <i class="fa-solid fa-leaf" style="color:#fff;font-size:1.5rem;"></i>
+          </div>
+          <h5 class="fw-bold" style="color:#1B5E20;">Webry CRM</h5>
+          <p class="text-muted small mb-2">Full-featured Business Management Suite</p>
+          <div class="d-flex flex-wrap gap-1 justify-content-center">
+            <span class="badge bg-success bg-opacity-15 text-success">Clients</span>
+            <span class="badge bg-success bg-opacity-15 text-success">Invoices</span>
+            <span class="badge bg-success bg-opacity-15 text-success">Expenses</span>
+            <span class="badge bg-success bg-opacity-15 text-success">Income</span>
+            <span class="badge bg-success bg-opacity-15 text-success">Projects</span>
+            <span class="badge bg-success bg-opacity-15 text-success">Tasks</span>
+            <span class="badge bg-success bg-opacity-15 text-success">PWA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

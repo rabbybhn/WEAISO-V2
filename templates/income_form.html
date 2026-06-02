@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Income – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-dollar-sign me-2" style="color:#1565C0;"></i>{{ action }} Income
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('income') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:linear-gradient(135deg,#1565C0,#42a5f5);color:#fff;">
+        <i class="fa-solid fa-{{ 'plus' if action == 'New' else 'pen' }} me-2"></i>
+        {{ action }} Income Record
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Date *</label>
+              <input type="date" name="date" class="form-control" required
+                     value="{{ income_item.date if income_item else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Amount ($) *</label>
+              <input type="number" name="amount" class="form-control" step="0.01" min="0" required
+                     value="{{ income_item.amount if income_item else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category *</label>
+              <select name="category" class="form-select" required>
+                {% for c in categories %}
+                <option {{ 'selected' if income_item and income_item.category == c }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Client</label>
+              <select name="client" class="form-select">
+                <option value="">— Select or leave blank —</option>
+                {% for c in clients %}
+                <option value="{{ c.name }}"
+                  {{ 'selected' if income_item and income_item.client == c.name }}>
+                  {{ c.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <input type="text" name="description" class="form-control"
+                     value="{{ income_item.description if income_item else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="2">{{ income_item.notes if income_item else '' }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn"
+                    style="background:#1565C0;color:#fff;border:none;">
+              <i class="fa-solid fa-save me-1"></i>Save Income
+            </button>
+            <a href="{{ url_for('income') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

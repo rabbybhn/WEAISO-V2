@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-diagram-project me-2" style="color:#00695C;"></i>{{ project.name }}
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('projects') }}" class="btn btn-outline-secondary btn-sm me-1">
+    <i class="fa-solid fa-arrow-left me-1"></i>Projects
+  </a>
+  <a href="{{ url_for('project_edit', pid=project.id) }}" class="btn btn-sm"
+     style="background:#00695C;color:#fff;border:none;">
+    <i class="fa-solid fa-pen me-1"></i>Edit
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Project Info -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="d-flex gap-3 align-items-center">
+          <div>
+            {% if project.status == 'Active' %}
+            <span class="badge bg-success fs-6">Active</span>
+            {% elif project.status == 'On Hold' %}
+            <span class="badge bg-warning text-dark fs-6">On Hold</span>
+            {% elif project.status == 'Completed' %}
+            <span class="badge bg-primary fs-6">Completed</span>
+            {% else %}
+            <span class="badge bg-secondary fs-6">Cancelled</span>
+            {% endif %}
+          </div>
+          <div>
+            <div class="text-muted small">
+              <i class="fa-solid fa-user me-1"></i>{{ project.client_name }}
+              {% if project.deadline %}
+              · <i class="fa-solid fa-calendar me-1"></i>Due {{ project.deadline }}
+              {% endif %}
+              {% if project.budget %}
+              · <i class="fa-solid fa-dollar-sign me-1"></i>{{ fmt_money(project.budget) }}
+              {% endif %}
+            </div>
+            {% if project.description %}
+            <p class="text-muted small mb-0 mt-1">{{ project.description }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2">
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between mb-1">
+              <small class="text-muted">Progress: {{ done_count }}/{{ all_tasks|length }} tasks done</small>
+              <small class="fw-bold">{{ pct }}%</small>
+            </div>
+            <div class="progress" style="height:10px;">
+              <div class="progress-bar bg-success" style="width:{{ pct }}%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal Trigger -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h6 class="mb-0 fw-bold">
+    <i class="fa-solid fa-list-check me-2" style="color:#00695C;"></i>Task Board
+  </h6>
+  <button class="btn btn-sm" style="background:#00695C;color:#fff;border:none;"
+          data-bs-toggle="modal" data-bs-target="#addTaskModal">
+    <i class="fa-solid fa-plus me-1"></i>Add Task
+  </button>
+</div>
+
+<!-- Task Board (Kanban-style) -->
+<div class="row g-3">
+{% set col_config = [
+  ('Todo',        'secondary', 'fa-circle'),
+  ('In Progress', 'primary',   'fa-spinner'),
+  ('Review',      'warning',   'fa-eye'),
+  ('Done',        'success',   'fa-circle-check')
+] %}
+{% for col_status, col_color, col_icon in col_config %}
+<div class="col-md-6 col-xl-3">
+  <div class="card h-100">
+    <div class="card-header py-2 bg-{{ col_color }} {{ 'text-dark' if col_color == 'warning' else 'text-white' }}">
+      <i class="fa-solid fa-{{ col_icon }} me-1"></i>
+      {{ col_status }}
+      <span class="badge bg-white {{ 'text-dark' if col_color != 'warning' else 'text-dark' }} ms-1">
+        {{ by_status[col_status]|length }}
+      </span>
+    </div>
+    <div class="card-body p-2">
+      {% for t in by_status[col_status] %}
+      <div class="card mb-2 border-0 shadow-sm">
+        <div class="card-body p-2">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <div class="fw-500" style="font-size:.875rem;">{{ t.title }}</div>
+            <span class="badge badge-priority-{{ t.priority|lower }}">{{ t.priority }}</span>
+          </div>
+          {% if t.assignee %}
+          <div class="text-muted" style="font-size:.75rem;">
+            <i class="fa-solid fa-user me-1"></i>{{ t.assignee }}
+          </div>
+          {% endif %}
+          {% if t.deadline %}
+          <div class="text-{{ t.deadline_class }}" style="font-size:.75rem;">
+            <i class="fa-solid fa-calendar me-1"></i>{{ t.deadline }}
+            {% if t.days_left is not none %}
+            ({% if t.days_left < 0 %}{{ t.days_left|abs }}d overdue{% elif t.days_left == 0 %}today{% else %}{{ t.days_left }}d left{% endif %})
+            {% endif %}
+          </div>
+          {% endif %}
+          <div class="d-flex gap-1 mt-2">
+            <button class="btn btn-outline-primary btn-sm py-0 px-1"
+                    data-bs-toggle="modal" data-bs-target="#editTaskModal{{ t.id }}"
+                    style="font-size:.7rem;">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <form method="POST" action="{{ url_for('task_delete', pid=project.id, tid=t.id) }}"
+                  class="d-inline" onsubmit="return confirm('Delete task?')">
+              <button class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size:.7rem;">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:linear-gradient(135deg,#00695C,#26A69A);color:#fff;">
+        <h5 class="modal-title"><i class="fa-solid fa-plus me-2"></i>Add Task</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('task_new', pid=project.id) }}">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Title *</label>
+              <input type="text" name="title" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for s in ['Todo','In Progress','Review','Done'] %}
+                <option>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <select name="priority" class="form-select">
+                {% for p in ['Low','Medium','High','Urgent'] %}
+                <option {{ 'selected' if p == 'Medium' }}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assignee</label>
+              <select name="assignee" class="form-select">
+                <option value="">— Unassigned —</option>
+                {% for emp in employees %}
+                <option value="{{ emp.name }}">{{ emp.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Deadline</label>
+              <input type="date" name="deadline" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn"
+                  style="background:#00695C;color:#fff;border:none;">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Task Modals -->
+{% for t in all_tasks %}
+<div class="modal fade" id="editTaskModal{{ t.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:linear-gradient(135deg,#1565C0,#42a5f5);color:#fff;">
+        <h5 class="modal-title"><i class="fa-solid fa-pen me-2"></i>Edit Task</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('task_edit', pid=project.id, tid=t.id) }}">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Title *</label>
+              <input type="text" name="title" class="form-control" value="{{ t.title }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for s in ['Todo','In Progress','Review','Done'] %}
+                <option {{ 'selected' if t.status == s }}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <select name="priority" class="form-select">
+                {% for p in ['Low','Medium','High','Urgent'] %}
+                <option {{ 'selected' if t.priority == p }}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assignee</label>
+              <select name="assignee" class="form-select">
+                <option value="" {{ 'selected' if not t.assignee }}>— Unassigned —</option>
+                {% for emp in employees %}
+                <option value="{{ emp.name }}" {{ 'selected' if t.assignee == emp.name }}>{{ emp.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Deadline</label>
+              <input type="date" name="deadline" class="form-control" value="{{ t.deadline or '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="2">{{ t.notes or '' }}</textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

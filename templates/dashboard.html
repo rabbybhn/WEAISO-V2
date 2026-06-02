@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-house me-2" style="color:#2E7D32;"></i>Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards Row 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-red">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value">{{ fmt_money(total_expense) }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-credit-card"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-blue">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value">{{ fmt_money(total_income) }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card {{ 'bg-crm-green' if net_profit >= 0 else 'bg-crm-red' }}">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Net Profit</div>
+          <div class="stat-value">{{ fmt_money(net_profit) }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-orange">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Monthly Subscriptions</div>
+          <div class="stat-value">{{ fmt_money(monthly_sub_cost) }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-rotate"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stat Cards Row 2 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-purple">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Active Subscriptions</div>
+          <div class="stat-value">{{ active_subs_count }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-teal">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Active Projects</div>
+          <div class="stat-value">{{ active_projects_count }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-diagram-project"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-dark">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Completed Projects</div>
+          <div class="stat-value">{{ completed_projects_count }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-crm-indigo">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Total Clients</div>
+          <div class="stat-value">{{ total_clients }}</div>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="section-header">
+        <i class="fa-solid fa-chart-bar"></i>
+        <h6>Monthly Income vs Expenses (Last 6 Months)</h6>
+      </div>
+      <div class="card-body" style="padding:1rem;">
+        <canvas id="monthlyChart" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="row g-3 h-100">
+      <div class="col-6">
+        <div class="card h-100">
+          <div class="section-header" style="background:linear-gradient(135deg,#c62828,#ef5350);">
+            <i class="fa-solid fa-chart-pie"></i>
+            <h6 style="font-size:.8rem;">Expenses by Category</h6>
+          </div>
+          <div class="card-body d-flex align-items-center justify-content-center" style="padding:.5rem;">
+            <canvas id="expChart" style="max-height:160px;"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card h-100">
+          <div class="section-header" style="background:linear-gradient(135deg,#1565C0,#42a5f5);">
+            <i class="fa-solid fa-chart-pie"></i>
+            <h6 style="font-size:.8rem;">Income by Category</h6>
+          </div>
+          <div class="card-body d-flex align-items-center justify-content-center" style="padding:.5rem;">
+            <canvas id="incChart" style="max-height:160px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Insights + Alerts -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-robot"></i>
+        <h6>AI Business Insights</h6>
+      </div>
+      <div class="card-body" style="padding:.75rem 1rem;">
+        {% for ins in insights %}
+        <div class="insight-card {{ ins.type }}">
+          <div class="ins-title">
+            <i class="fa-solid fa-{{ ins.icon }} me-1 text-{{ ins.type if ins.type != 'danger' else 'danger' }}"></i>
+            {{ ins.title }}
+          </div>
+          <p class="ins-text">{{ ins.text }}</p>
+        </div>
+        {% else %}
+        <p class="text-muted small m-0">Add transactions to see insights.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="section-header" style="background:linear-gradient(135deg,#E65100,#FF7043);">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <h6>Task Deadline Alerts</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if task_alerts %}
+        <div class="list-group list-group-flush">
+          {% for t in task_alerts %}
+          <div class="list-group-item list-group-item-action py-2 px-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-500" style="font-size:.875rem;">{{ t.title }}</div>
+                <small class="text-muted">{{ t.project_name }} · {{ t.assignee or 'Unassigned' }}</small>
+              </div>
+              {% if t.alert == 'overdue' %}
+              <span class="badge bg-danger">{{ t.days|abs }}d overdue</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">{{ t.days }}d left</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-3 text-muted small">No urgent task deadlines. 🎉</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Row: Transactions, Renewals, Projects -->
+<div class="row g-3">
+  <!-- Recent Transactions -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="section-header">
+        <i class="fa-solid fa-list"></i>
+        <h6>Recent Transactions</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_transactions %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr>
+              <th>Date</th><th>Description</th><th>Amount</th>
+            </tr></thead>
+            <tbody>
+            {% for t in recent_transactions %}
+            <tr>
+              <td class="text-muted" style="font-size:.8rem;">{{ t.date }}</td>
+              <td>
+                <span class="badge {{ 'bg-danger' if t.type == 'expense' else 'bg-primary' }} me-1"
+                      style="font-size:.68rem;">{{ t.type|capitalize }}</span>
+                {{ (t.description or t.get('category',''))[:28] }}
+              </td>
+              <td class="{{ 'text-danger' if t.type == 'expense' else 'text-primary' }} fw-600">
+                {{ fmt_money(t.amount) }}
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-3 text-muted small">No transactions yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Renewals -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="section-header" style="background:linear-gradient(135deg,#E65100,#FF7043);">
+        <i class="fa-solid fa-rotate"></i>
+        <h6>Upcoming Renewals</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming_renewals %}
+        <div class="list-group list-group-flush">
+          {% for s in upcoming_renewals %}
+          <div class="list-group-item py-2 px-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div style="font-size:.875rem;font-weight:500;">{{ s.name }}</div>
+                <small class="text-muted">{{ s.next_due }} · {{ fmt_money(s.amount) }}/{{ s.billing }}</small>
+              </div>
+              {% if s.days_left < 0 %}
+              <span class="badge bg-danger">Overdue</span>
+              {% elif s.days_left == 0 %}
+              <span class="badge bg-warning text-dark">Today</span>
+              {% else %}
+              <span class="badge bg-secondary">{{ s.days_left }}d</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-3 text-muted small">No renewals within 30 days.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Projects -->
+  <div class="col-lg-3">
+    <div class="card">
+      <div class="section-header" style="background:linear-gradient(135deg,#00695C,#26A69A);">
+        <i class="fa-solid fa-diagram-project"></i>
+        <h6>Active Projects</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if active_projects_list %}
+        <div class="list-group list-group-flush">
+          {% for p in active_projects_list %}
+          <a href="{{ url_for('project_detail', pid=p.id) }}"
+             class="list-group-item list-group-item-action py-2 px-3">
+            <div style="font-size:.875rem;font-weight:500;">{{ p.name }}</div>
+            {% if p.deadline %}
+            <small class="text-muted">Due {{ p.deadline }}</small>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-3 text-muted small">No active projects.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const CHART_COLORS = ['#2E7D32','#1565C0','#E65100','#6A1B9A','#00695C',
+                      '#c62828','#F9A825','#4527A0','#0277BD','#558B2F'];
+
+// Monthly bar chart
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ months_labels | safe }},
+    datasets: [
+      { label: 'Income',  data: {{ chart_income | safe }},
+        backgroundColor: 'rgba(21,101,192,.75)', borderRadius: 5, borderSkipped: false },
+      { label: 'Expenses', data: {{ chart_expense | safe }},
+        backgroundColor: 'rgba(198,40,40,.75)', borderRadius: 5, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#f0f0f0' },
+           ticks: { callback: v => '$' + v.toLocaleString() } }
+    }
+  }
+});
+
+// Expense pie
+const expData = {{ exp_cats | safe }};
+if (Object.keys(expData).length) {
+  new Chart(document.getElementById('expChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(expData),
+      datasets: [{ data: Object.values(expData), backgroundColor: CHART_COLORS,
+                   borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true, cutout: '60%',
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+// Income pie
+const incData = {{ inc_cats | safe }};
+if (Object.keys(incData).length) {
+  new Chart(document.getElementById('incChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(incData),
+      datasets: [{ data: Object.values(incData), backgroundColor: CHART_COLORS,
+                   borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true, cutout: '60%',
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+</script>
+{% endblock %}

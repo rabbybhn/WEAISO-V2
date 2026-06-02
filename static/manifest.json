@@ -1,0 +1,42 @@
+{
+  "name": "Webry CRM",
+  "short_name": "WebryCRM",
+  "description": "Full-featured Business Management Suite",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1B5E20",
+  "theme_color": "#1B5E20",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "url": "/",
+      "description": "View business dashboard"
+    },
+    {
+      "name": "Clients",
+      "url": "/clients",
+      "description": "Manage clients"
+    },
+    {
+      "name": "Invoices",
+      "url": "/invoices",
+      "description": "Manage invoices"
+    }
+  ]
+}

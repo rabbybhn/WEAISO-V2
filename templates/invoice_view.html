@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.invoice_number }} – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-file-invoice me-2" style="color:#2E7D32;"></i>{{ invoice.invoice_number }}
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('invoices') }}" class="btn btn-outline-secondary btn-sm me-1">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+  <a href="{{ url_for('invoice_edit', iid=invoice.id) }}" class="btn btn-outline-primary btn-sm me-1">
+    <i class="fa-solid fa-pen me-1"></i>Edit
+  </a>
+  <form method="POST" action="{{ url_for('invoice_email', iid=invoice.id) }}" class="d-inline">
+    <button type="submit" class="btn btn-outline-success btn-sm me-1">
+      <i class="fa-solid fa-envelope me-1"></i>Send Email
+    </button>
+  </form>
+  <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-print me-1"></i>Print
+  </button>
+{% endblock %}
+
+{% block head %}
+<style>
+  @media print {
+    #sidebar, #topbar, .btn, .topbar_actions, .no-print { display: none !important; }
+    #main-content { margin-left: 0 !important; }
+    .content-wrap { padding: 0 !important; }
+    .invoice-box { box-shadow: none !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card invoice-box">
+      <div class="card-body p-4 p-md-5">
+        <!-- Header -->
+        <div class="row mb-4">
+          <div class="col-6">
+            <div style="font-size:1.5rem;font-weight:800;color:#1B5E20;">
+              {{ settings.company_name }}
+            </div>
+            <div class="text-muted" style="font-size:.85rem;">Invoice</div>
+          </div>
+          <div class="col-6 text-end">
+            <div style="font-size:1.3rem;font-weight:700;color:#333;">
+              {{ invoice.invoice_number }}
+            </div>
+            <div>
+              <span class="badge badge-status-{{ invoice.status|lower }} fs-6 px-3 py-1">
+                {{ invoice.status }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Dates + Client -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div style="font-size:.75rem;text-transform:uppercase;color:#999;font-weight:600;">
+              Bill To
+            </div>
+            <div class="fw-bold mt-1">{{ invoice.client_name or 'N/A' }}</div>
+            {% if invoice.client_phone %}
+            <div class="text-muted small">{{ invoice.client_phone }}</div>
+            {% endif %}
+            {% if invoice.client_address %}
+            <div class="text-muted small">{{ invoice.client_address }}</div>
+            {% endif %}
+            {% if invoice.client_email %}
+            <div class="text-muted small">{{ invoice.client_email }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <table class="ms-md-auto" style="font-size:.875rem;">
+              <tr>
+                <td class="text-muted pe-3">Invoice Date</td>
+                <td class="fw-500">{{ invoice.date }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted pe-3">Due Date</td>
+                <td class="fw-500">{{ invoice.due_date }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Line Items -->
+        <div class="table-responsive mb-4">
+          <table class="table" style="font-size:.9rem;">
+            <thead style="background:#E8F5E9;">
+              <tr>
+                <th style="color:#1B5E20;">Description</th>
+                <th class="text-end" style="color:#1B5E20;">Qty</th>
+                <th class="text-end" style="color:#1B5E20;">Rate</th>
+                <th class="text-end" style="color:#1B5E20;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for item in invoice.items %}
+            <tr>
+              <td>{{ item.description }}</td>
+              <td class="text-end">{{ item.qty }}</td>
+              <td class="text-end">{{ fmt_money(item.rate) }}</td>
+              <td class="text-end fw-500">{{ fmt_money(item.total) }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-end fw-bold" style="border-top:2px solid #1B5E20;">
+                  TOTAL
+                </td>
+                <td class="text-end fw-bold fs-5" style="border-top:2px solid #1B5E20;color:#1B5E20;">
+                  {{ fmt_money(invoice.total) }}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        {% if invoice.notes %}
+        <div class="bg-light rounded p-3 mb-3">
+          <div class="fw-600 mb-1" style="font-size:.8rem;color:#555;">Notes</div>
+          <div style="font-size:.875rem;">{{ invoice.notes }}</div>
+        </div>
+        {% endif %}
+
+        <div class="text-center text-muted mt-4" style="font-size:.8rem;">
+          Thank you for your business!
+        </div>
+      </div>
+    </div>
+
+    <!-- Status update panel -->
+    <div class="card mt-3 no-print">
+      <div class="card-body py-2 px-3">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="text-muted small me-1">Quick status:</span>
+          {% for s in ['Draft','Sent','Paid','Overdue','Cancelled'] %}
+          <form method="POST" action="{{ url_for('invoice_status', iid=invoice.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="{{ s }}">
+            <button class="btn btn-sm {{ 'btn-primary' if invoice.status == s else 'btn-outline-secondary' }}">
+              {{ s }}
+            </button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

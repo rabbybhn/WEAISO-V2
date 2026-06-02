@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8">
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+  .container { max-width: 600px; margin: 0 auto; background: #fff;
+               border-radius: 8px; overflow: hidden; }
+  .header { background: linear-gradient(135deg, #1B5E20, #2E7D32); color: #fff;
+            padding: 24px 32px; }
+  .header h1 { margin: 0; font-size: 20px; }
+  .body { padding: 24px 32px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  th { background: #E8F5E9; color: #1B5E20; padding: 8px; text-align: left; font-size: 12px; }
+  td { padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; }
+  .total-row td { font-weight: bold; font-size: 16px; color: #1B5E20; border-top: 2px solid #1B5E20; }
+  .footer { background: #f9f9f9; padding: 16px 32px; font-size: 12px; color: #999; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>{{ settings.company_name }}</h1>
+    <div>Invoice {{ invoice.invoice_number }}</div>
+  </div>
+  <div class="body">
+    <p>Dear {{ invoice.client_name }},</p>
+    <p>Please find your invoice details below.</p>
+    <table>
+      <tr><td><strong>Invoice #</strong></td><td>{{ invoice.invoice_number }}</td></tr>
+      <tr><td><strong>Date</strong></td><td>{{ invoice.date }}</td></tr>
+      <tr><td><strong>Due Date</strong></td><td>{{ invoice.due_date }}</td></tr>
+    </table>
+    <table>
+      <thead><tr>
+        <th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th>
+      </tr></thead>
+      <tbody>
+      {% for item in invoice.items %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td>{{ item.qty }}</td>
+        <td>${{ "%.2f"|format(item.rate|float) }}</td>
+        <td>${{ "%.2f"|format(item.total|float) }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="3" style="text-align:right;">TOTAL</td>
+        <td>${{ "%.2f"|format(invoice.total|float) }}</td>
+      </tr>
+      </tbody>
+    </table>
+    {% if invoice.notes %}
+    <p><strong>Notes:</strong> {{ invoice.notes }}</p>
+    {% endif %}
+    <p>Thank you for your business!</p>
+  </div>
+  <div class="footer">{{ settings.company_name }} · Powered by Webry CRM</div>
+</div>
+</body>
+</html>

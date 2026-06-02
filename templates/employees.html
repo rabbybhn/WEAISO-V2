@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Employees – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-id-badge me-2" style="color:#4527A0;"></i>Employees{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('employee_new') }}" class="btn btn-sm"
+     style="background:#4527A0;color:#fff;border:none;">
+    <i class="fa-solid fa-plus me-1"></i>Add Employee
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-purple">
+    <div class="stat-label">Total Team</div>
+    <div class="stat-value">{{ employees|length }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-red">
+    <div class="stat-label">With Overdue Tasks</div>
+    <div class="stat-value">{{ employees|selectattr('overdue_count','gt',0)|list|length }}</div>
+  </div></div>
+</div>
+
+{% if employees %}
+<div class="row g-3">
+{% for emp in employees %}
+<div class="col-md-6 col-lg-4">
+  <div class="card h-100 {{ 'border-danger' if emp.overdue_count > 0 else '' }}">
+    <div class="card-body">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="width:48px;height:48px;border-radius:50%;
+                    background:linear-gradient(135deg,#4527A0,#7E57C2);
+                    display:flex;align-items:center;justify-content:center;
+                    color:#fff;font-weight:700;font-size:1.1rem;flex-shrink:0;">
+          {{ emp.name[0].upper() }}
+        </div>
+        <div>
+          <div class="fw-bold">{{ emp.name }}</div>
+          <div class="text-muted small">{{ emp.role or 'No role assigned' }}</div>
+        </div>
+      </div>
+      {% if emp.email %}
+      <div class="text-muted small mb-1">
+        <i class="fa-solid fa-envelope me-2"></i>{{ emp.email }}
+      </div>
+      {% endif %}
+      {% if emp.phone %}
+      <div class="text-muted small mb-2">
+        <i class="fa-solid fa-phone me-2"></i>{{ emp.phone }}
+      </div>
+      {% endif %}
+      <div class="d-flex gap-2 mt-2">
+        <span class="badge bg-secondary">{{ emp.task_count }} open task(s)</span>
+        {% if emp.overdue_count > 0 %}
+        <span class="badge bg-danger">{{ emp.overdue_count }} overdue</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-footer bg-transparent pt-0 pb-2 px-3">
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('employee_detail', eid=emp.id) }}"
+           class="btn btn-sm btn-outline-secondary flex-fill">
+          <i class="fa-solid fa-eye me-1"></i>View Tasks
+        </a>
+        <a href="{{ url_for('employee_edit', eid=emp.id) }}"
+           class="btn btn-sm btn-outline-primary">
+          <i class="fa-solid fa-pen"></i>
+        </a>
+        <form method="POST" action="{{ url_for('employee_delete', eid=emp.id) }}"
+              class="d-inline" onsubmit="return confirm('Remove {{ emp.name }}?')">
+          <button class="btn btn-sm btn-outline-danger">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center text-muted p-5">
+    <i class="fa-solid fa-id-badge fa-3x mb-3 d-block"></i>
+    No employees yet. <a href="{{ url_for('employee_new') }}">Add your first team member</a>.
+  </div>
+</div>
+{% endif %}
+{% endblock %}

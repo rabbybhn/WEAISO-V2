@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Income – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-dollar-sign me-2" style="color:#1565C0;"></i>Income{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('income_new') }}" class="btn btn-sm"
+     style="background:#1565C0;color:#fff;border:none;">
+    <i class="fa-solid fa-plus me-1"></i>Add Income
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="stat-card bg-crm-blue">
+    <div class="stat-label">Total Income</div>
+    <div class="stat-value">{{ fmt_money(total) }}</div>
+  </div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-2 px-3">
+    <form class="row g-2 align-items-end" method="GET">
+      <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm"
+               placeholder="Search description…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <select name="cat" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+          <option {{ 'selected' if cat_filter == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm"
+                style="background:#1565C0;color:#fff;border:none;">
+          <i class="fa-solid fa-filter me-1"></i>Filter
+        </button>
+        <a href="{{ url_for('income') }}" class="btn btn-outline-secondary btn-sm ms-1">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header" style="background:linear-gradient(135deg,#1565C0,#42a5f5);color:#fff;">
+    <i class="fa-solid fa-dollar-sign me-2"></i>Income Records ({{ income|length }})
+  </div>
+  <div class="card-body p-0">
+    {% if income %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Date</th><th>Category</th><th>Description</th>
+          <th>Client</th><th>Amount</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for i in income %}
+        <tr>
+          <td class="text-muted">{{ i.date }}</td>
+          <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ i.category }}</span></td>
+          <td>{{ i.description or '—' }}</td>
+          <td class="text-muted">{{ i.client or '—' }}</td>
+          <td class="fw-bold text-primary">{{ fmt_money(i.amount) }}</td>
+          <td>
+            <a href="{{ url_for('income_edit', iid=i.id) }}"
+               class="btn btn-outline-primary btn-sm py-0 px-2">
+              <i class="fa-solid fa-pen"></i>
+            </a>
+            <form method="POST" action="{{ url_for('income_delete', iid=i.id) }}"
+                  class="d-inline" onsubmit="return confirm('Delete this income record?')">
+              <button class="btn btn-outline-danger btn-sm py-0 px-2">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      <i class="fa-solid fa-dollar-sign fa-2x mb-2 d-block"></i>
+      No income records. <a href="{{ url_for('income_new') }}">Add one</a>.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Clients – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-users me-2" style="color:#2E7D32;"></i>Clients{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('client_new') }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus me-1"></i>Add Client
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-4"><div class="stat-card bg-crm-indigo">
+    <div class="stat-label">Total Clients</div>
+    <div class="stat-value">{{ total }}</div>
+  </div></div>
+  <div class="col-4"><div class="stat-card bg-crm-blue">
+    <div class="stat-label">Leads</div>
+    <div class="stat-value">{{ leads }}</div>
+  </div></div>
+  <div class="col-4"><div class="stat-card bg-crm-green">
+    <div class="stat-label">Active</div>
+    <div class="stat-value">{{ active }}</div>
+  </div></div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2 px-3">
+    <form class="row g-2 align-items-end" method="GET">
+      <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm"
+               placeholder="Search name, email, company…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for s in ['Lead','Active','Inactive','Churned'] %}
+          <option {{ 'selected' if status_filter == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-filter me-1"></i>Filter
+        </button>
+        <a href="{{ url_for('clients') }}" class="btn btn-outline-secondary btn-sm ms-1">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="section-header">
+    <i class="fa-solid fa-users"></i>
+    <h6>Client List ({{ clients|length }})</h6>
+  </div>
+  <div class="card-body p-0">
+    {% if clients %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Name</th><th>Company</th><th>Phone</th>
+          <th>Email</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for c in clients %}
+        <tr>
+          <td class="fw-500">{{ c.name }}</td>
+          <td class="text-muted">{{ c.company or '—' }}</td>
+          <td>{{ c.phone or '—' }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td>
+            <span class="badge badge-status-{{ c.status|lower }}">{{ c.status }}</span>
+          </td>
+          <td>
+            <a href="{{ url_for('client_edit', cid=c.id) }}"
+               class="btn btn-outline-primary btn-sm py-0 px-2">
+              <i class="fa-solid fa-pen"></i>
+            </a>
+            <form method="POST" action="{{ url_for('client_delete', cid=c.id) }}"
+                  class="d-inline" onsubmit="return confirm('Delete {{ c.name }}?')">
+              <button class="btn btn-outline-danger btn-sm py-0 px-2">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      <i class="fa-solid fa-users fa-2x mb-2 d-block"></i>
+      No clients found.
+      <a href="{{ url_for('client_new') }}">Add your first client</a>.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

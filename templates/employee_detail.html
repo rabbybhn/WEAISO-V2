@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.name }} – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-id-badge me-2" style="color:#4527A0;"></i>{{ employee.name }}
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary btn-sm me-1">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+  <a href="{{ url_for('employee_edit', eid=employee.id) }}" class="btn btn-sm"
+     style="background:#4527A0;color:#fff;border:none;">
+    <i class="fa-solid fa-pen me-1"></i>Edit
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center py-4">
+        <div style="width:80px;height:80px;border-radius:50%;
+                    background:linear-gradient(135deg,#4527A0,#7E57C2);
+                    display:flex;align-items:center;justify-content:center;
+                    color:#fff;font-weight:700;font-size:2rem;margin:0 auto 1rem;">
+          {{ employee.name[0].upper() }}
+        </div>
+        <h5 class="fw-bold mb-1">{{ employee.name }}</h5>
+        <p class="text-muted mb-3">{{ employee.role or 'No role' }}</p>
+        {% if employee.email %}
+        <p class="text-muted small mb-1">
+          <i class="fa-solid fa-envelope me-2"></i>{{ employee.email }}
+        </p>
+        {% endif %}
+        {% if employee.phone %}
+        <p class="text-muted small mb-1">
+          <i class="fa-solid fa-phone me-2"></i>{{ employee.phone }}
+        </p>
+        {% endif %}
+        {% if employee.notes %}
+        <div class="mt-3 p-2 bg-light rounded text-start">
+          <small class="text-muted">{{ employee.notes }}</small>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header" style="background:linear-gradient(135deg,#4527A0,#7E57C2);color:#fff;">
+        <i class="fa-solid fa-list-check me-2"></i>Assigned Tasks ({{ tasks|length }})
+      </div>
+      <div class="card-body p-0">
+        {% if tasks %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr>
+              <th>Task</th><th>Project</th><th>Status</th>
+              <th>Priority</th><th>Deadline</th>
+            </tr></thead>
+            <tbody>
+            {% for t in tasks %}
+            <tr>
+              <td class="fw-500">{{ t.title }}</td>
+              <td class="text-muted">{{ t.project_name }}</td>
+              <td>
+                <span class="badge badge-task-{{ t.status|lower|replace(' ','') }}">{{ t.status }}</span>
+              </td>
+              <td>
+                <span class="badge badge-priority-{{ t.priority|lower }}">{{ t.priority }}</span>
+              </td>
+              <td>
+                {% if t.deadline %}
+                <span class="text-{{ t.deadline_class }}">
+                  {{ t.deadline }}
+                  {% if t.days_left is not none and t.status != 'Done' %}
+                  <small>({% if t.days_left < 0 %}{{ t.days_left|abs }}d overdue{% elif t.days_left == 0 %}today{% else %}{{ t.days_left }}d{% endif %})</small>
+                  {% endif %}
+                </span>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+          <i class="fa-solid fa-list-check fa-2x mb-2 d-block"></i>
+          No tasks assigned to {{ employee.name }}.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

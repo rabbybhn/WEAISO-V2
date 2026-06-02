@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Expense – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-credit-card me-2" style="color:#c62828;"></i>{{ action }} Expense
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('expenses') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:linear-gradient(135deg,#c62828,#ef5350);color:#fff;">
+        <i class="fa-solid fa-{{ 'plus' if action == 'New' else 'pen' }} me-2"></i>
+        {{ action }} Expense
+      </div>
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Date *</label>
+              <input type="date" name="date" class="form-control" required
+                     value="{{ expense.date if expense else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Amount ($) *</label>
+              <input type="number" name="amount" class="form-control" step="0.01" min="0" required
+                     value="{{ expense.amount if expense else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category *</label>
+              <select name="category" class="form-select" required>
+                {% for c in categories %}
+                <option {{ 'selected' if expense and expense.category == c }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Client / Source</label>
+              <select name="client" class="form-select">
+                <option value="Internal" {{ 'selected' if not expense or expense.client == 'Internal' }}>
+                  Internal</option>
+                {% for c in clients %}
+                <option value="{{ c.name }}"
+                  {{ 'selected' if expense and expense.client == c.name }}>
+                  {{ c.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <input type="text" name="description" class="form-control"
+                     value="{{ expense.description if expense else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="2">{{ expense.notes if expense else '' }}</textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Attachment
+                <small class="text-muted">(png, jpg, pdf, doc, xlsx, csv, txt)</small>
+              </label>
+              {% if expense and expense.attachment %}
+              <div class="mb-1">
+                <a href="/static/uploads/{{ expense.attachment }}" target="_blank"
+                   class="text-primary small">
+                  <i class="fa-solid fa-paperclip me-1"></i>Current: {{ expense.attachment }}
+                </a>
+              </div>
+              {% endif %}
+              <input type="file" name="attachment" class="form-control"
+                     accept=".png,.jpg,.jpeg,.pdf,.doc,.docx,.xlsx,.csv,.txt">
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn"
+                    style="background:#c62828;color:#fff;border:none;">
+              <i class="fa-solid fa-save me-1"></i>Save Expense
+            </button>
+            <a href="{{ url_for('expenses') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

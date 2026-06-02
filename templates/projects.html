@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Projects – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-diagram-project me-2" style="color:#00695C;"></i>Projects{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('project_new') }}" class="btn btn-sm"
+     style="background:#00695C;color:#fff;border:none;">
+    <i class="fa-solid fa-plus me-1"></i>New Project
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-teal">
+    <div class="stat-label">Total Projects</div>
+    <div class="stat-value">{{ projects|length }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-green">
+    <div class="stat-label">Active</div>
+    <div class="stat-value">{{ projects|selectattr('status','eq','Active')|list|length }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-dark">
+    <div class="stat-label">Completed</div>
+    <div class="stat-value">{{ projects|selectattr('status','eq','Completed')|list|length }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-orange">
+    <div class="stat-label">On Hold</div>
+    <div class="stat-value">{{ projects|selectattr('status','eq','On Hold')|list|length }}</div>
+  </div></div>
+</div>
+
+{% if projects %}
+<div class="row g-3">
+{% for p in projects %}
+<div class="col-md-6 col-lg-4">
+  <div class="card h-100 {{ 'border-danger' if p.overdue else '' }}">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h6 class="mb-0 fw-bold">
+          <a href="{{ url_for('project_detail', pid=p.id) }}" class="text-dark text-decoration-none">
+            {{ p.name }}
+          </a>
+        </h6>
+        {% if p.status == 'Active' %}
+        <span class="badge bg-success">Active</span>
+        {% elif p.status == 'On Hold' %}
+        <span class="badge bg-warning text-dark">On Hold</span>
+        {% elif p.status == 'Completed' %}
+        <span class="badge bg-primary">Completed</span>
+        {% else %}
+        <span class="badge bg-secondary">Cancelled</span>
+        {% endif %}
+      </div>
+      {% if p.overdue %}
+      <div class="alert alert-danger py-1 px-2 mb-2" style="font-size:.75rem;">
+        <i class="fa-solid fa-triangle-exclamation me-1"></i>Past deadline!
+      </div>
+      {% endif %}
+      <div class="text-muted small mb-2">
+        <i class="fa-solid fa-user me-1"></i>{{ p.client_name }}
+        {% if p.deadline %}
+        · <i class="fa-solid fa-calendar me-1"></i>{{ p.deadline }}
+        {% endif %}
+        {% if p.budget %}
+        · <i class="fa-solid fa-dollar-sign me-1"></i>{{ fmt_money(p.budget) }}
+        {% endif %}
+      </div>
+      {% if p.description %}
+      <p class="text-muted small mb-2" style="font-size:.8rem;">
+        {{ p.description[:80] }}{{ '…' if p.description|length > 80 }}
+      </p>
+      {% endif %}
+      <!-- Task progress -->
+      <div class="mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <small class="text-muted">Tasks: {{ p.done_count }}/{{ p.task_count }}</small>
+          <small class="text-muted">{{ p.pct }}%</small>
+        </div>
+        <div class="progress">
+          <div class="progress-bar bg-success" style="width:{{ p.pct }}%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer bg-transparent pt-0 pb-2 px-3">
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('project_detail', pid=p.id) }}"
+           class="btn btn-sm btn-outline-secondary flex-fill">
+          <i class="fa-solid fa-eye me-1"></i>View Tasks
+        </a>
+        <a href="{{ url_for('project_edit', pid=p.id) }}"
+           class="btn btn-sm btn-outline-primary">
+          <i class="fa-solid fa-pen"></i>
+        </a>
+        <form method="POST" action="{{ url_for('project_delete', pid=p.id) }}"
+              class="d-inline" onsubmit="return confirm('Delete {{ p.name }} and all tasks?')">
+          <button class="btn btn-sm btn-outline-danger">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center text-muted p-5">
+    <i class="fa-solid fa-diagram-project fa-3x mb-3 d-block"></i>
+    No projects yet. <a href="{{ url_for('project_new') }}">Create your first project</a>.
+  </div>
+</div>
+{% endif %}
+{% endblock %}

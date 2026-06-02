@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Subscriptions – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-rotate me-2" style="color:#E65100;"></i>Subscriptions{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('subscription_new') }}" class="btn btn-sm"
+     style="background:#E65100;color:#fff;border:none;">
+    <i class="fa-solid fa-plus me-1"></i>Add Subscription
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-orange">
+    <div class="stat-label">Monthly Cost</div>
+    <div class="stat-value">{{ fmt_money(monthly_total) }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-red">
+    <div class="stat-label">Annual Cost</div>
+    <div class="stat-value">{{ fmt_money(yearly_total) }}</div>
+  </div></div>
+</div>
+
+<div class="card">
+  <div class="card-header" style="background:linear-gradient(135deg,#E65100,#FF7043);color:#fff;">
+    <i class="fa-solid fa-rotate me-2"></i>Subscriptions ({{ subscriptions|length }})
+  </div>
+  <div class="card-body p-0">
+    {% if subscriptions %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Name</th><th>Category</th><th>Amount</th>
+          <th>Billing</th><th>Next Due</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for s in subscriptions %}
+        <tr class="{{ '' if s.get('active', True) else 'table-secondary opacity-50' }}">
+          <td class="fw-500">{{ s.name }}</td>
+          <td class="text-muted">{{ s.category }}</td>
+          <td class="fw-600">{{ fmt_money(s.amount) }}</td>
+          <td><span class="badge bg-secondary">{{ s.billing }}</span></td>
+          <td>{{ s.next_due or '—' }}</td>
+          <td>
+            {% if not s.get('active', True) %}
+            <span class="badge bg-secondary">Inactive</span>
+            {% else %}
+            <span class="badge bg-{{ s.status_class }}
+              {{ 'text-dark' if s.status_class == 'warning' else '' }}">
+              {{ s.status_label }}
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <a href="{{ url_for('subscription_edit', sid=s.id) }}"
+                 class="btn btn-outline-primary btn-sm py-0 px-2">
+                <i class="fa-solid fa-pen"></i>
+              </a>
+              <form method="POST" action="{{ url_for('subscription_toggle', sid=s.id) }}" class="d-inline">
+                <button class="btn btn-outline-{{ 'warning' if s.get('active',True) else 'success' }} btn-sm py-0 px-2"
+                        title="{{ 'Deactivate' if s.get('active',True) else 'Activate' }}">
+                  <i class="fa-solid fa-{{ 'pause' if s.get('active',True) else 'play' }}"></i>
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('subscription_email', sid=s.id) }}" class="d-inline">
+                <button class="btn btn-outline-info btn-sm py-0 px-2" title="Send reminder">
+                  <i class="fa-solid fa-envelope"></i>
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('subscription_delete', sid=s.id) }}"
+                    class="d-inline" onsubmit="return confirm('Delete {{ s.name }}?')">
+                <button class="btn btn-outline-danger btn-sm py-0 px-2">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      <i class="fa-solid fa-rotate fa-2x mb-2 d-block"></i>
+      No subscriptions. <a href="{{ url_for('subscription_new') }}">Add one</a>.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

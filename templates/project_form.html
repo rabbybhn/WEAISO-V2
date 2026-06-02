@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Project – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-diagram-project me-2" style="color:#00695C;"></i>{{ action }} Project
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('projects') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:linear-gradient(135deg,#00695C,#26A69A);color:#fff;">
+        <i class="fa-solid fa-diagram-project me-2"></i>{{ action }} Project
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Project Name *</label>
+              <input type="text" name="name" class="form-control" required
+                     value="{{ project.name if project else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Client</label>
+              <select name="client_id" class="form-select">
+                <option value="">— No Client —</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}"
+                  {{ 'selected' if project and project.client_id == c.id }}>
+                  {{ c.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for s in ['Active','On Hold','Completed','Cancelled'] %}
+                <option {{ 'selected' if project and project.status == s or (not project and s == 'Active') }}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Budget ($)</label>
+              <input type="number" name="budget" class="form-control" step="0.01" min="0"
+                     value="{{ project.budget if project else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Deadline</label>
+              <input type="date" name="deadline" class="form-control"
+                     value="{{ project.deadline if project else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="3">{{ project.description if project else '' }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn"
+                    style="background:#00695C;color:#fff;border:none;">
+              <i class="fa-solid fa-save me-1"></i>Save Project
+            </button>
+            <a href="{{ url_for('projects') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

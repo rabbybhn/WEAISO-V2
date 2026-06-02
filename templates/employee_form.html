@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Employee – Webry CRM{% endblock %}
+{% block page_title %}
+  <i class="fa-solid fa-id-badge me-2" style="color:#4527A0;"></i>{{ action }} Employee
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"
+           style="background:linear-gradient(135deg,#4527A0,#7E57C2);color:#fff;">
+        <i class="fa-solid fa-{{ 'user-plus' if action == 'New' else 'user-pen' }} me-2"></i>
+        {{ action }} Employee
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="name" class="form-control" required
+                     value="{{ employee.name if employee else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Role / Position</label>
+              <input type="text" name="role" class="form-control"
+                     value="{{ employee.role if employee else '' }}"
+                     placeholder="e.g. Developer, Designer, Manager">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ employee.email if employee else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="tel" name="phone" class="form-control"
+                     value="{{ employee.phone if employee else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="2">{{ employee.notes if employee else '' }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn"
+                    style="background:#4527A0;color:#fff;border:none;">
+              <i class="fa-solid fa-save me-1"></i>Save Employee
+            </button>
+            <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

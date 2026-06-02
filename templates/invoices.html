@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Invoices – Webry CRM{% endblock %}
+{% block page_title %}<i class="fa-solid fa-file-invoice-dollar me-2" style="color:#2E7D32;"></i>Invoices{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('invoice_new') }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus me-1"></i>New Invoice
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-indigo">
+    <div class="stat-label">Total Invoiced</div>
+    <div class="stat-value">{{ fmt_money(total_inv) }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-green">
+    <div class="stat-label">Paid</div>
+    <div class="stat-value">{{ fmt_money(total_paid) }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-blue">
+    <div class="stat-label">Unpaid</div>
+    <div class="stat-value">{{ fmt_money(total_unpaid) }}</div>
+  </div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-crm-red">
+    <div class="stat-label">Overdue</div>
+    <div class="stat-value">{{ overdue_count }}</div>
+  </div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-2 px-3">
+    <form class="row g-2 align-items-end" method="GET">
+      <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm"
+               placeholder="Search invoice # or client…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for s in ['Draft','Sent','Paid','Overdue','Cancelled'] %}
+          <option {{ 'selected' if status_filter == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-filter me-1"></i>Filter
+        </button>
+        <a href="{{ url_for('invoices') }}" class="btn btn-outline-secondary btn-sm ms-1">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <i class="fa-solid fa-file-invoice-dollar"></i>
+    <h6>Invoices ({{ invoices|length }})</h6>
+  </div>
+  <div class="card-body p-0">
+    {% if invoices %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Invoice #</th><th>Client</th><th>Date</th>
+          <th>Due</th><th>Amount</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td class="fw-500 font-monospace">{{ inv.invoice_number }}</td>
+          <td>{{ inv.client_name or '—' }}</td>
+          <td class="text-muted">{{ inv.date }}</td>
+          <td class="text-muted">{{ inv.due_date }}</td>
+          <td class="fw-600">{{ fmt_money(inv.total) }}</td>
+          <td>
+            <span class="badge badge-status-{{ inv.status|lower }}">{{ inv.status }}</span>
+          </td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <a href="{{ url_for('invoice_view', iid=inv.id) }}"
+                 class="btn btn-outline-secondary btn-sm py-0 px-2" title="View">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+              <a href="{{ url_for('invoice_edit', iid=inv.id) }}"
+                 class="btn btn-outline-primary btn-sm py-0 px-2" title="Edit">
+                <i class="fa-solid fa-pen"></i>
+              </a>
+              <!-- Quick status -->
+              <div class="dropdown d-inline">
+                <button class="btn btn-outline-success btn-sm py-0 px-2 dropdown-toggle"
+                        data-bs-toggle="dropdown" title="Status">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  {% for s in ['Draft','Sent','Paid','Overdue','Cancelled'] %}
+                  <li>
+                    <form method="POST" action="{{ url_for('invoice_status', iid=inv.id) }}">
+                      <input type="hidden" name="status" value="{{ s }}">
+                      <button class="dropdown-item {{ 'fw-bold' if inv.status == s }}">
+                        {{ s }}
+                      </button>
+                    </form>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <form method="POST" action="{{ url_for('invoice_delete', iid=inv.id) }}"
+                    class="d-inline" onsubmit="return confirm('Delete this invoice?')">
+                <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      <i class="fa-solid fa-file-invoice fa-2x mb-2 d-block"></i>
+      No invoices found. <a href="{{ url_for('invoice_new') }}">Create one</a>.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
